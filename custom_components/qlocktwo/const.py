@@ -8,7 +8,10 @@ DOMAIN: Final = "qlocktwo"
 
 DEFAULT_HOST: Final = "qlocktwo"
 DEFAULT_PORT: Final = 8080
+CONF_SCAN_INTERVAL: Final = "scan_interval"
 DEFAULT_SCAN_INTERVAL: Final = 2
+SCAN_INTERVAL_MIN: Final = 1
+SCAN_INTERVAL_MAX: Final = 300
 DEFAULT_FIREWORKS: Final = 10
 MAX_IMAGE_BYTES: Final = 10 * 1024 * 1024
 

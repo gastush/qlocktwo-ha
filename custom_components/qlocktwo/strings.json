@@ -16,7 +16,34 @@
     },
     "error": {
       "cannot_connect": "Cannot connect to the Qlocktwo web server.",
-      "unknown": "Unexpected error."
+      "unknown": "Unexpected error.",
+      "invalid_host": "Enter a host name or IP address."
+    },
+    "abort": {
+      "already_configured": "This Qlocktwo device is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Qlocktwo options",
+        "description": "Change the host, port or poll interval of the Qlocktwo web server.",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "scan_interval": "Poll interval"
+        },
+        "data_description": {
+          "host": "Host name or IP address of the Raspberry Pi that runs Qlocktwo.",
+          "port": "Port of the Qlocktwo web server.",
+          "scan_interval": "Seconds between polls of the clock. From 1 to 300. The default is 2."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot connect to the Qlocktwo web server.",
+      "unknown": "Unexpected error.",
+      "invalid_host": "Enter a host name or IP address."
     },
     "abort": {
       "already_configured": "This Qlocktwo device is already configured."

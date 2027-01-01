@@ -16,7 +16,34 @@
     },
     "error": {
       "cannot_connect": "Connexion impossible au serveur web Qlocktwo.",
-      "unknown": "Erreur inattendue."
+      "unknown": "Erreur inattendue.",
+      "invalid_host": "Entrez un nom d'hôte ou une adresse IP."
+    },
+    "abort": {
+      "already_configured": "Cet appareil Qlocktwo est déjà configuré."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options Qlocktwo",
+        "description": "Modifiez l'hôte, le port ou l'intervalle de scrutation du serveur web Qlocktwo.",
+        "data": {
+          "host": "Hôte",
+          "port": "Port",
+          "scan_interval": "Intervalle de scrutation"
+        },
+        "data_description": {
+          "host": "Nom d'hôte ou adresse IP du Raspberry Pi qui exécute Qlocktwo.",
+          "port": "Port du serveur web Qlocktwo.",
+          "scan_interval": "Secondes entre deux interrogations de l'horloge. De 1 à 300. Par défaut 2."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Connexion impossible au serveur web Qlocktwo.",
+      "unknown": "Erreur inattendue.",
+      "invalid_host": "Entrez un nom d'hôte ou une adresse IP."
     },
     "abort": {
       "already_configured": "Cet appareil Qlocktwo est déjà configuré."

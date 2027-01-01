@@ -8,7 +8,7 @@ endpoint from Home Assistant and read all API data as entities and attributes.
 
 ## Entities
 
-The integration polls the clock every 2 seconds.
+The integration polls the clock every 2 seconds by default. You can change the poll interval in the options.
 
 | Entity | Shows | Attributes |
 | --- | --- | --- |
@@ -28,6 +28,19 @@ color and brightness with `POST /color`. The sensors show the responses of
 The time entity sets the daily alarm with `POST /alarms` and keeps the current
 fireworks time. The buttons call `POST /countdown/cancel` and `POST /alarms`
 with `at=null`. The alarm sensor still shows `at` and `fireworks`.
+
+## Options
+
+To change the connection details or poll interval, open the integration and
+click **Configure**:
+
+- **Host** and **Port**: address of the Qlocktwo web server. The integration
+  checks the connection before it saves.
+- **Poll interval**: seconds between polls of the clock, from 1 to 300. The
+  default is 2.
+
+When you save, the integration reloads the config entry. Entities and actions
+keep their names.
 
 ## Events
 

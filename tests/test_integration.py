@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import base64
+from datetime import timedelta
 import json
 import socket
 from typing import Any
@@ -656,3 +657,118 @@ async def test_alarm_time_buttons_and_events(
             "fireworks": 10.0,
         }
     ]
+
+
+async def test_options_flow(
+    hass: HomeAssistant,
+    fake_device: FakeQlocktwo,
+    qlocktwo_entry,
+    enable_custom_integrations,
+    socket_enabled,
+) -> None:
+    """The options flow changes host, port and poll interval and reloads."""
+    qlocktwo_entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(qlocktwo_entry.entry_id)
+    await hass.async_block_till_done()
+    assert qlocktwo_entry.runtime_data.update_interval == timedelta(seconds=2)
+
+    # Start a second fake device with a different color and alarm.
+    second_device = FakeQlocktwo()
+    second_device.color = {
+        "r": 255,
+        "g": 0,
+        "b": 0,
+        "brightness": 40,
+        "on": True,
+    }
+    second_device.alarms = {"at": "09:00", "fireworks": 5.0}
+    runner = web.AppRunner(second_device.make_app())
+    await runner.setup()
+    site = web.TCPSite(runner, "127.0.0.1", 0)
+    await site.start()
+    try:
+        assert site._server is not None
+        second_port = site._server.sockets[0].getsockname()[1]
+
+        result = await hass.config_entries.options.async_init(
+            qlocktwo_entry.entry_id
+        )
+        assert result["type"] == "form"
+        assert result["step_id"] == "init"
+
+        result = await hass.config_entries.options.async_configure(
+            result["flow_id"],
+            user_input={
+                CONF_HOST: "127.0.0.1",
+                CONF_PORT: second_port,
+                "scan_interval": 5,
+            },
+        )
+        await hass.async_block_till_done()
+        assert result["type"] == "create_entry"
+        assert qlocktwo_entry.data == {
+            CONF_HOST: "127.0.0.1",
+            CONF_PORT: second_port,
+        }
+        assert qlocktwo_entry.options == {"scan_interval": 5}
+        assert qlocktwo_entry.unique_id == f"127.0.0.1:{second_port}"
+        assert qlocktwo_entry.state is ConfigEntryState.LOADED
+        assert qlocktwo_entry.runtime_data.update_interval == timedelta(seconds=5)
+        assert second_device.requests
+        assert hass.states.get("sensor.qlocktwo_color").state == "#ff0000"
+        assert hass.states.get("sensor.qlocktwo_alarm").state == "09:00"
+    finally:
+        await runner.cleanup()
+
+    # A connection error keeps the form open and the entry unchanged.
+    sock = socket.socket()
+    sock.bind(("127.0.0.1", 0))
+    closed_port = sock.getsockname()[1]
+    sock.close()
+    result = await hass.config_entries.options.async_init(qlocktwo_entry.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        user_input={
+            CONF_HOST: "127.0.0.1",
+            CONF_PORT: closed_port,
+            "scan_interval": 3,
+        },
+    )
+    assert result["type"] == "form"
+    assert result["errors"] == {"base": "cannot_connect"}
+    assert qlocktwo_entry.data[CONF_PORT] == second_port
+    assert qlocktwo_entry.options == {"scan_interval": 5}
+    assert qlocktwo_entry.runtime_data.update_interval == timedelta(seconds=5)
+
+    # An empty host shows a field error.
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        user_input={
+            CONF_HOST: "   ",
+            CONF_PORT: second_port,
+            "scan_interval": 3,
+        },
+    )
+    assert result["type"] == "form"
+    assert result["errors"] == {CONF_HOST: "invalid_host"}
+
+    # The address of another config entry aborts as already configured.
+    other_entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="Other Qlocktwo",
+        data={CONF_HOST: "127.0.0.1", CONF_PORT: fake_device.port},
+        unique_id=f"127.0.0.1:{fake_device.port}",
+    )
+    other_entry.add_to_hass(hass)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        user_input={
+            CONF_HOST: "127.0.0.1",
+            CONF_PORT: fake_device.port,
+            "scan_interval": 3,
+        },
+    )
+    assert result["type"] == "abort"
+    assert result["reason"] == "already_configured"
+    assert qlocktwo_entry.data[CONF_PORT] == second_port
+    assert qlocktwo_entry.options == {"scan_interval": 5}
