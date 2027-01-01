@@ -90,7 +90,7 @@ defaults to 10.
 
 Add this repository as a custom repository in HACS (category **Integration**),
 install **Qlocktwo**, then restart Home Assistant and add the integration as
-described above. The repository must be public for HACS.
+described above.
 
 The integration has no extra Python requirements. It is tested with Home
 Assistant 2026.10.4.
