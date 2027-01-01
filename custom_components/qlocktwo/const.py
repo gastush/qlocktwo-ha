@@ -34,3 +34,10 @@ ATTR_SECONDS: Final = "seconds"
 ATTR_FIREWORKS: Final = "fireworks"
 ATTR_IMAGE_PATH: Final = "image_path"
 ATTR_IMAGE_BASE64: Final = "image_base64"
+
+# Event names fired on the Home Assistant event bus.
+EVENT_COUNTDOWN_STARTED: Final = "qlocktwo_countdown_started"
+EVENT_COUNTDOWN_CANCELLED: Final = "qlocktwo_countdown_cancelled"
+EVENT_FIREWORKS_STARTED: Final = "qlocktwo_fireworks_started"
+EVENT_FIREWORKS_ENDED: Final = "qlocktwo_fireworks_ended"
+EVENT_ALARM_CHANGED: Final = "qlocktwo_alarm_changed"

@@ -39,6 +39,19 @@
       "image": {
         "name": "Image"
       }
+    },
+    "button": {
+      "cancel_countdown": {
+        "name": "Annuler le compte à rebours"
+      },
+      "clear_alarm": {
+        "name": "Effacer l'alarme"
+      }
+    },
+    "time": {
+      "alarm": {
+        "name": "Alarme"
+      }
     }
   },
   "services": {

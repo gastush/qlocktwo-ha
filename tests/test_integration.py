@@ -517,3 +517,142 @@ async def test_service_actions(
         await hass.services.async_call(
             DOMAIN, "upload_image", {"image_base64": "!!!"}, blocking=True
         )
+
+
+async def test_alarm_time_buttons_and_events(
+    hass: HomeAssistant,
+    fake_device: FakeQlocktwo,
+    qlocktwo_entry,
+    enable_custom_integrations,
+) -> None:
+    """The alarm time, buttons and state events work."""
+    qlocktwo_entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(qlocktwo_entry.entry_id)
+    await hass.async_block_till_done()
+
+    events: dict[str, list[dict[str, Any]]] = {}
+    for event_type in (
+        "qlocktwo_countdown_started",
+        "qlocktwo_countdown_cancelled",
+        "qlocktwo_fireworks_started",
+        "qlocktwo_fireworks_ended",
+        "qlocktwo_alarm_changed",
+    ):
+        events[event_type] = []
+        hass.bus.async_listen(
+            event_type,
+            lambda event, event_type=event_type: events[event_type].append(
+                event.data
+            ),
+        )
+
+    # Initial entities.
+    alarm_time = hass.states.get("time.qlocktwo_alarm")
+    assert alarm_time.state == "07:30:00"
+    cancel_button = hass.states.get("button.qlocktwo_cancel_countdown")
+    assert cancel_button.state == "unavailable"
+    clear_button = hass.states.get("button.qlocktwo_clear_alarm")
+    assert clear_button.state == "unknown"
+
+    # Set the alarm time from the time entity, keeping the fireworks time.
+    await hass.services.async_call(
+        "time",
+        "set_value",
+        {"entity_id": "time.qlocktwo_alarm", "time": "08:45:00"},
+        blocking=True,
+    )
+    await hass.async_block_till_done()
+    assert fake_device.alarms == {"at": "08:45", "fireworks": 10.0}
+    assert hass.states.get("time.qlocktwo_alarm").state == "08:45:00"
+    assert events["qlocktwo_alarm_changed"] == [
+        {
+            "entry_id": qlocktwo_entry.entry_id,
+            "at": "08:45",
+            "fireworks": 10.0,
+            "previous_at": "07:30",
+        }
+    ]
+
+    # The clear alarm button clears the alarm and becomes unavailable.
+    await hass.services.async_call(
+        "button",
+        "press",
+        {"entity_id": "button.qlocktwo_clear_alarm"},
+        blocking=True,
+    )
+    await hass.async_block_till_done()
+    assert fake_device.alarms == {"at": None, "fireworks": 10.0}
+    assert hass.states.get("time.qlocktwo_alarm").state == "unknown"
+    assert hass.states.get("button.qlocktwo_clear_alarm").state == "unavailable"
+    assert events["qlocktwo_alarm_changed"][-1] == {
+        "entry_id": qlocktwo_entry.entry_id,
+        "at": None,
+        "fireworks": 10.0,
+        "previous_at": "08:45",
+    }
+
+    # Start a countdown: started event, cancel button becomes available.
+    await hass.services.async_call(
+        DOMAIN, "set_countdown", {"minutes": 5}, blocking=True
+    )
+    await hass.async_block_till_done()
+    assert hass.states.get("button.qlocktwo_cancel_countdown").state == "unknown"
+    assert len(events["qlocktwo_countdown_started"]) == 1
+    started = events["qlocktwo_countdown_started"][0]
+    assert started["entry_id"] == qlocktwo_entry.entry_id
+    assert started["at"] == fake_device.countdown["at"]
+    assert started["fireworks"] == 10.0
+    assert started["state"] == "pending"
+
+    # Press cancel: cancelled event, cancel button becomes unavailable.
+    await hass.services.async_call(
+        "button",
+        "press",
+        {"entity_id": "button.qlocktwo_cancel_countdown"},
+        blocking=True,
+    )
+    await hass.async_block_till_done()
+    assert fake_device.countdown["state"] == "idle"
+    assert len(events["qlocktwo_countdown_cancelled"]) == 1
+    assert events["qlocktwo_countdown_cancelled"][0] == {
+        "entry_id": qlocktwo_entry.entry_id,
+        "at": 2000000000.0,
+    }
+    assert hass.states.get("button.qlocktwo_cancel_countdown").state == "unavailable"
+
+    # A device state change to fireworks fires the fireworks started event.
+    fake_device.countdown = {
+        "at": 2000000000.0,
+        "fireworks": 10.0,
+        "state": "fireworks",
+        "at_text": "2033-05-18 03:33:20",
+        "remaining": 9.5,
+    }
+    coordinator = hass.config_entries.async_entries(DOMAIN)[0].runtime_data
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    assert hass.states.get("sensor.qlocktwo_countdown").state == "fireworks"
+    assert events["qlocktwo_fireworks_started"] == [
+        {
+            "entry_id": qlocktwo_entry.entry_id,
+            "at": 2000000000.0,
+            "at_text": "2033-05-18 03:33:20",
+            "fireworks": 10.0,
+        }
+    ]
+
+    # Back to idle: fireworks ended event.
+    fake_device.countdown = {
+        "at": 2000000000.0,
+        "fireworks": 10.0,
+        "state": "idle",
+    }
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    assert events["qlocktwo_fireworks_ended"] == [
+        {
+            "entry_id": qlocktwo_entry.entry_id,
+            "at": 2000000000.0,
+            "fireworks": 10.0,
+        }
+    ]

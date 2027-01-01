@@ -18,10 +18,42 @@ The integration polls the clock every 2 seconds.
 | `sensor.qlocktwo_countdown` | `idle`, `pending`, `countdown` or `fireworks` | `at`, `at_text`, `remaining`, `digit`, `fireworks` |
 | `sensor.qlocktwo_alarm` | `HH:MM` or `off` | `at`, `fireworks` |
 | `sensor.qlocktwo_image` | `active` or `none` | `active`, `width`, `height`, `pixels` |
+| `time.qlocktwo_alarm` | Daily alarm time (`HH:MM:SS`), `unknown` when no alarm is set | - |
+| `button.qlocktwo_cancel_countdown` | Cancels the countdown; available while a countdown is pending or runs | - |
+| `button.qlocktwo_clear_alarm` | Clears the daily alarm; available while an alarm is set | - |
 
 The light entity turns the display on and off with `POST /power`, and sets
 color and brightness with `POST /color`. The sensors show the responses of
 `GET /color`, `GET /power`, `GET /countdown`, `GET /alarms` and `GET /image`.
+The time entity sets the daily alarm with `POST /alarms` and keeps the current
+fireworks time. The buttons call `POST /countdown/cancel` and `POST /alarms`
+with `at=null`. The alarm sensor still shows `at` and `fireworks`.
+
+## Events
+
+Home Assistant fires these events when the clock state changes. Polling
+detects the change, so events also fire when you start or stop the countdown
+from the web page. Each event has `entry_id` to identify the config entry.
+
+| Event | Data | When |
+| --- | --- | --- |
+| `qlocktwo_countdown_started` | `entry_id`, `at`, `at_text`, `fireworks`, `state` | A countdown starts or its target time changes |
+| `qlocktwo_countdown_cancelled` | `entry_id`, `at` | A pending or running countdown is cancelled |
+| `qlocktwo_fireworks_started` | `entry_id`, `at`, `at_text`, `fireworks` | The fireworks begin |
+| `qlocktwo_fireworks_ended` | `entry_id`, `at`, `fireworks` | The fireworks end and the clock comes back |
+| `qlocktwo_alarm_changed` | `entry_id`, `at`, `fireworks`, `previous_at` | The daily alarm is set, changed or cleared |
+
+Example automation that reads a sensor when the fireworks start:
+
+```yaml
+triggers:
+  - trigger: event
+    event_type: qlocktwo_fireworks_started
+actions:
+  - action: notify.notify
+    data:
+      message: "Qlocktwo fireworks started"
+```
 
 ## Actions
 

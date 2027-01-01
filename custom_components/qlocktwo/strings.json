@@ -39,6 +39,19 @@
       "image": {
         "name": "Image"
       }
+    },
+    "button": {
+      "cancel_countdown": {
+        "name": "Cancel countdown"
+      },
+      "clear_alarm": {
+        "name": "Clear alarm"
+      }
+    },
+    "time": {
+      "alarm": {
+        "name": "Alarm"
+      }
     }
   },
   "services": {
