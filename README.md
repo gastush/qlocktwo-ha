@@ -92,8 +92,8 @@ Add this repository as a custom repository in HACS (category **Integration**),
 install **Qlocktwo**, then restart Home Assistant and add the integration as
 described above. The repository must be public for HACS.
 
-The integration needs Home Assistant 2024.4 or newer. It has no extra Python
-requirements.
+The integration has no extra Python requirements. It is tested with Home
+Assistant 2026.10.4.
 
 ## Tests
 
