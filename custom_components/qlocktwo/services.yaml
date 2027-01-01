@@ -1,0 +1,182 @@
+set_color:
+  name: Set color
+  description: Set the RGB color and optional brightness of the Qlocktwo display.
+  fields:
+    entry_id:
+      name: Config entry
+      description: Qlocktwo config entry. Leave empty when you have one Qlocktwo.
+      selector:
+        config_entry:
+          integration: qlocktwo
+    r:
+      name: Red
+      description: Red value, 0 to 255.
+      required: true
+      example: 255
+      selector:
+        number:
+          min: 0
+          max: 255
+          mode: box
+    g:
+      name: Green
+      description: Green value, 0 to 255.
+      required: true
+      example: 255
+      selector:
+        number:
+          min: 0
+          max: 255
+          mode: box
+    b:
+      name: Blue
+      description: Blue value, 0 to 255.
+      required: true
+      example: 255
+      selector:
+        number:
+          min: 0
+          max: 255
+          mode: box
+    brightness:
+      name: Brightness
+      description: Brightness, 0 to 255. Keeps the current value when empty.
+      example: 62
+      selector:
+        number:
+          min: 0
+          max: 255
+          mode: box
+
+set_power:
+  name: Set power
+  description: Turn the Qlocktwo display on or off.
+  fields:
+    entry_id:
+      name: Config entry
+      description: Qlocktwo config entry. Leave empty when you have one Qlocktwo.
+      selector:
+        config_entry:
+          integration: qlocktwo
+    on:
+      name: On
+      description: True turns the display on, false turns it off.
+      required: true
+      example: true
+      selector:
+        boolean:
+
+set_countdown:
+  name: Set countdown
+  description: Start a countdown to a date and time, or a timer in minutes or seconds. Give only one of at, minutes or seconds.
+  fields:
+    entry_id:
+      name: Config entry
+      description: Qlocktwo config entry. Leave empty when you have one Qlocktwo.
+      selector:
+        config_entry:
+          integration: qlocktwo
+    at:
+      name: Target time
+      description: Target date and time on the clock, for example 2027-01-01T00:00.
+      example: "2027-01-01T00:00"
+      selector:
+        text:
+    minutes:
+      name: Minutes
+      description: Timer length in minutes.
+      example: 5
+      selector:
+        number:
+          min: 0.01
+          max: 100000
+          mode: box
+    seconds:
+      name: Seconds
+      description: Timer length in seconds.
+      example: 30
+      selector:
+        number:
+          min: 1
+          max: 100000
+          mode: box
+    fireworks:
+      name: Fireworks time
+      description: Fireworks duration in seconds at the target time.
+      default: 10
+      selector:
+        number:
+          min: 1
+          max: 3600
+          mode: box
+
+cancel_countdown:
+  name: Cancel countdown
+  description: Cancel the running countdown.
+  fields:
+    entry_id:
+      name: Config entry
+      description: Qlocktwo config entry. Leave empty when you have one Qlocktwo.
+      selector:
+        config_entry:
+          integration: qlocktwo
+
+set_alarm:
+  name: Set daily alarm
+  description: Set the daily alarm time, or clear the alarm with an empty at value.
+  fields:
+    entry_id:
+      name: Config entry
+      description: Qlocktwo config entry. Leave empty when you have one Qlocktwo.
+      selector:
+        config_entry:
+          integration: qlocktwo
+    at:
+      name: Alarm time
+      description: Alarm time in HH:MM format. Leave empty or set to null to clear the alarm.
+      example: "07:30"
+      selector:
+        text:
+    fireworks:
+      name: Fireworks time
+      description: Fireworks duration in seconds at the alarm time.
+      default: 10
+      selector:
+        number:
+          min: 1
+          max: 3600
+          mode: box
+
+upload_image:
+  name: Upload image
+  description: Upload an image file. The device rasterizes it to 11 by 10 pixels and shows it on the panel. Give one of image_path or image_base64.
+  fields:
+    entry_id:
+      name: Config entry
+      description: Qlocktwo config entry. Leave empty when you have one Qlocktwo.
+      selector:
+        config_entry:
+          integration: qlocktwo
+    image_path:
+      name: Image path
+      description: Path to an image file on the Home Assistant host.
+      example: /config/www/clock.png
+      selector:
+        text:
+    image_base64:
+      name: Image base64
+      description: Image file data as a base64 string.
+      selector:
+        text:
+          multiline: true
+
+clear_image:
+  name: Clear image
+  description: Remove the uploaded image and show the clock again.
+  fields:
+    entry_id:
+      name: Config entry
+      description: Qlocktwo config entry. Leave empty when you have one Qlocktwo.
+      selector:
+        config_entry:
+          integration: qlocktwo

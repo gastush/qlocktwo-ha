@@ -1,0 +1,206 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Qlocktwo",
+        "description": "Entrez le nom d'hôte ou l'adresse IP et le port du serveur web Qlocktwo.",
+        "data": {
+          "host": "Hôte",
+          "port": "Port"
+        },
+        "data_description": {
+          "host": "Nom d'hôte ou adresse IP du Raspberry Pi qui exécute Qlocktwo.",
+          "port": "Port du serveur web Qlocktwo. Par défaut 8080."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Connexion impossible au serveur web Qlocktwo.",
+      "unknown": "Erreur inattendue."
+    },
+    "abort": {
+      "already_configured": "Cet appareil Qlocktwo est déjà configuré."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "color": {
+        "name": "Couleur"
+      },
+      "power": {
+        "name": "Alimentation"
+      },
+      "countdown": {
+        "name": "Compte à rebours"
+      },
+      "alarm": {
+        "name": "Alarme"
+      },
+      "image": {
+        "name": "Image"
+      }
+    }
+  },
+  "services": {
+    "set_color": {
+      "name": "Régler la couleur",
+      "description": "Règle la couleur RVB et la luminosité de l'afficheur Qlocktwo.",
+      "fields": {
+        "entry_id": {
+          "name": "Entrée de configuration",
+          "description": "Entrée Qlocktwo. Laissez vide si vous avez un seul Qlocktwo."
+        },
+        "r": {
+          "name": "Rouge",
+          "description": "Valeur rouge, de 0 à 255."
+        },
+        "g": {
+          "name": "Vert",
+          "description": "Valeur verte, de 0 à 255."
+        },
+        "b": {
+          "name": "Bleu",
+          "description": "Valeur bleue, de 0 à 255."
+        },
+        "brightness": {
+          "name": "Luminosité",
+          "description": "Luminosité, de 0 à 255. Garde la valeur actuelle si vide."
+        }
+      }
+    },
+    "set_power": {
+      "name": "Régler l'alimentation",
+      "description": "Allume ou éteint l'afficheur Qlocktwo.",
+      "fields": {
+        "entry_id": {
+          "name": "Entrée de configuration",
+          "description": "Entrée Qlocktwo. Laissez vide si vous avez un seul Qlocktwo."
+        },
+        "on": {
+          "name": "Allumé",
+          "description": "Vrai allume l'afficheur, faux l'éteint."
+        }
+      }
+    },
+    "set_countdown": {
+      "name": "Régler le compte à rebours",
+      "description": "Lance un compte à rebours vers une date et heure, ou une minuterie en minutes ou secondes. Donnez seulement un des champs at, minutes ou seconds.",
+      "fields": {
+        "entry_id": {
+          "name": "Entrée de configuration",
+          "description": "Entrée Qlocktwo. Laissez vide si vous avez un seul Qlocktwo."
+        },
+        "at": {
+          "name": "Heure cible",
+          "description": "Date et heure cibles sur l'horloge, par exemple 2027-01-01T00:00."
+        },
+        "minutes": {
+          "name": "Minutes",
+          "description": "Durée de la minuterie en minutes."
+        },
+        "seconds": {
+          "name": "Secondes",
+          "description": "Durée de la minuterie en secondes."
+        },
+        "fireworks": {
+          "name": "Durée des feux d'artifice",
+          "description": "Durée des feux d'artifice en secondes à l'heure cible."
+        }
+      }
+    },
+    "cancel_countdown": {
+      "name": "Annuler le compte à rebours",
+      "description": "Annule le compte à rebours en cours.",
+      "fields": {
+        "entry_id": {
+          "name": "Entrée de configuration",
+          "description": "Entrée Qlocktwo. Laissez vide si vous avez un seul Qlocktwo."
+        }
+      }
+    },
+    "set_alarm": {
+      "name": "Régler l'alarme quotidienne",
+      "description": "Règle l'heure de l'alarme quotidienne, ou efface l'alarme avec un champ at vide.",
+      "fields": {
+        "entry_id": {
+          "name": "Entrée de configuration",
+          "description": "Entrée Qlocktwo. Laissez vide si vous avez un seul Qlocktwo."
+        },
+        "at": {
+          "name": "Heure de l'alarme",
+          "description": "Heure de l'alarme au format HH:MM. Laissez vide ou null pour effacer l'alarme."
+        },
+        "fireworks": {
+          "name": "Durée des feux d'artifice",
+          "description": "Durée des feux d'artifice en secondes à l'heure de l'alarme."
+        }
+      }
+    },
+    "upload_image": {
+      "name": "Téléverser une image",
+      "description": "Téléverse un fichier image. L'appareil le réduit à 11 par 10 pixels et l'affiche sur le panneau. Donnez un des champs image_path ou image_base64.",
+      "fields": {
+        "entry_id": {
+          "name": "Entrée de configuration",
+          "description": "Entrée Qlocktwo. Laissez vide si vous avez un seul Qlocktwo."
+        },
+        "image_path": {
+          "name": "Chemin de l'image",
+          "description": "Chemin d'un fichier image sur l'hôte Home Assistant."
+        },
+        "image_base64": {
+          "name": "Image en base64",
+          "description": "Données du fichier image en chaîne base64."
+        }
+      }
+    },
+    "clear_image": {
+      "name": "Effacer l'image",
+      "description": "Supprime l'image téléversée et réaffiche l'horloge.",
+      "fields": {
+        "entry_id": {
+          "name": "Entrée de configuration",
+          "description": "Entrée Qlocktwo. Laissez vide si vous avez un seul Qlocktwo."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "communication_error": {
+      "message": "Communication impossible avec Qlocktwo : {error}"
+    },
+    "entry_not_found": {
+      "message": "L'entrée de configuration Qlocktwo est introuvable."
+    },
+    "no_entry": {
+      "message": "Aucune entrée de configuration Qlocktwo n'est chargée."
+    },
+    "multiple_entries": {
+      "message": "Plusieurs entrées Qlocktwo sont chargées. Donnez entry_id pour en choisir une."
+    },
+    "entry_not_loaded": {
+      "message": "L'entrée de configuration Qlocktwo n'est pas chargée."
+    },
+    "countdown_time_required": {
+      "message": "Donnez un des champs at, minutes ou seconds."
+    },
+    "countdown_time_multiple": {
+      "message": "Donnez seulement un des champs at, minutes ou seconds."
+    },
+    "invalid_alarm_time": {
+      "message": "L'heure de l'alarme doit être au format HH:MM."
+    },
+    "image_source": {
+      "message": "Donnez exactement un des champs image_path ou image_base64."
+    },
+    "image_read_error": {
+      "message": "Lecture impossible du fichier image : {error}"
+    },
+    "invalid_image_base64": {
+      "message": "La valeur image_base64 n'est pas du base64 valide."
+    },
+    "invalid_image_size": {
+      "message": "Le fichier image est vide ou dépasse 10 Mo."
+    }
+  }
+}

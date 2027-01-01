@@ -1,0 +1,206 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Qlocktwo",
+        "description": "Enter the host name or IP address and the port of the Qlocktwo web server.",
+        "data": {
+          "host": "Host",
+          "port": "Port"
+        },
+        "data_description": {
+          "host": "Host name or IP address of the Raspberry Pi that runs Qlocktwo.",
+          "port": "Port of the Qlocktwo web server. The default is 8080."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot connect to the Qlocktwo web server.",
+      "unknown": "Unexpected error."
+    },
+    "abort": {
+      "already_configured": "This Qlocktwo device is already configured."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "color": {
+        "name": "Color"
+      },
+      "power": {
+        "name": "Power"
+      },
+      "countdown": {
+        "name": "Countdown"
+      },
+      "alarm": {
+        "name": "Alarm"
+      },
+      "image": {
+        "name": "Image"
+      }
+    }
+  },
+  "services": {
+    "set_color": {
+      "name": "Set color",
+      "description": "Set the RGB color and optional brightness of the Qlocktwo display.",
+      "fields": {
+        "entry_id": {
+          "name": "Config entry",
+          "description": "Qlocktwo config entry. Leave empty when you have one Qlocktwo."
+        },
+        "r": {
+          "name": "Red",
+          "description": "Red value, 0 to 255."
+        },
+        "g": {
+          "name": "Green",
+          "description": "Green value, 0 to 255."
+        },
+        "b": {
+          "name": "Blue",
+          "description": "Blue value, 0 to 255."
+        },
+        "brightness": {
+          "name": "Brightness",
+          "description": "Brightness, 0 to 255. Keeps the current value when empty."
+        }
+      }
+    },
+    "set_power": {
+      "name": "Set power",
+      "description": "Turn the Qlocktwo display on or off.",
+      "fields": {
+        "entry_id": {
+          "name": "Config entry",
+          "description": "Qlocktwo config entry. Leave empty when you have one Qlocktwo."
+        },
+        "on": {
+          "name": "On",
+          "description": "True turns the display on, false turns it off."
+        }
+      }
+    },
+    "set_countdown": {
+      "name": "Set countdown",
+      "description": "Start a countdown to a date and time, or a timer in minutes or seconds. Give only one of at, minutes or seconds.",
+      "fields": {
+        "entry_id": {
+          "name": "Config entry",
+          "description": "Qlocktwo config entry. Leave empty when you have one Qlocktwo."
+        },
+        "at": {
+          "name": "Target time",
+          "description": "Target date and time on the clock, for example 2027-01-01T00:00."
+        },
+        "minutes": {
+          "name": "Minutes",
+          "description": "Timer length in minutes."
+        },
+        "seconds": {
+          "name": "Seconds",
+          "description": "Timer length in seconds."
+        },
+        "fireworks": {
+          "name": "Fireworks time",
+          "description": "Fireworks duration in seconds at the target time."
+        }
+      }
+    },
+    "cancel_countdown": {
+      "name": "Cancel countdown",
+      "description": "Cancel the running countdown.",
+      "fields": {
+        "entry_id": {
+          "name": "Config entry",
+          "description": "Qlocktwo config entry. Leave empty when you have one Qlocktwo."
+        }
+      }
+    },
+    "set_alarm": {
+      "name": "Set daily alarm",
+      "description": "Set the daily alarm time, or clear the alarm with an empty at value.",
+      "fields": {
+        "entry_id": {
+          "name": "Config entry",
+          "description": "Qlocktwo config entry. Leave empty when you have one Qlocktwo."
+        },
+        "at": {
+          "name": "Alarm time",
+          "description": "Alarm time in HH:MM format. Leave empty or set to null to clear the alarm."
+        },
+        "fireworks": {
+          "name": "Fireworks time",
+          "description": "Fireworks duration in seconds at the alarm time."
+        }
+      }
+    },
+    "upload_image": {
+      "name": "Upload image",
+      "description": "Upload an image file. The device rasterizes it to 11 by 10 pixels and shows it on the panel. Give one of image_path or image_base64.",
+      "fields": {
+        "entry_id": {
+          "name": "Config entry",
+          "description": "Qlocktwo config entry. Leave empty when you have one Qlocktwo."
+        },
+        "image_path": {
+          "name": "Image path",
+          "description": "Path to an image file on the Home Assistant host."
+        },
+        "image_base64": {
+          "name": "Image base64",
+          "description": "Image file data as a base64 string."
+        }
+      }
+    },
+    "clear_image": {
+      "name": "Clear image",
+      "description": "Remove the uploaded image and show the clock again.",
+      "fields": {
+        "entry_id": {
+          "name": "Config entry",
+          "description": "Qlocktwo config entry. Leave empty when you have one Qlocktwo."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "communication_error": {
+      "message": "Could not talk to Qlocktwo: {error}"
+    },
+    "entry_not_found": {
+      "message": "The Qlocktwo config entry was not found."
+    },
+    "no_entry": {
+      "message": "No Qlocktwo config entry is loaded."
+    },
+    "multiple_entries": {
+      "message": "More than one Qlocktwo config entry is loaded. Set entry_id to choose one."
+    },
+    "entry_not_loaded": {
+      "message": "The Qlocktwo config entry is not loaded."
+    },
+    "countdown_time_required": {
+      "message": "Give one of at, minutes or seconds."
+    },
+    "countdown_time_multiple": {
+      "message": "Give only one of at, minutes or seconds."
+    },
+    "invalid_alarm_time": {
+      "message": "The alarm time must be in HH:MM format."
+    },
+    "image_source": {
+      "message": "Give exactly one of image_path or image_base64."
+    },
+    "image_read_error": {
+      "message": "Could not read the image file: {error}"
+    },
+    "invalid_image_base64": {
+      "message": "The image_base64 value is not valid base64."
+    },
+    "invalid_image_size": {
+      "message": "The image file is empty or larger than 10 MB."
+    }
+  }
+}
