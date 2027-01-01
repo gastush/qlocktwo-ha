@@ -1,5 +1,7 @@
 # qlocktwo-ha
 
+**THIS INTEGRATION ONLY WORK WITH A CUSTOM MADE QLOCKTWO-LIKE CLOCK, DON'T TRY TO USE IT AGAINST ANYTHING ELSE**
+
 Home Assistant custom integration for the [Qlocktwo word clock](https://github.com/gastush/qlocktwo).
 It talks to the clock's HTTP API (default port 8080). You can control every API
 endpoint from Home Assistant and read all API data as entities and attributes.
