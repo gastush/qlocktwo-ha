@@ -127,7 +127,7 @@ install **Qlocktwo**, then restart Home Assistant and add the integration as
 described above.
 
 The integration has no extra Python requirements. It is tested with Home
-Assistant 2026.10.4.
+Assistant 2026.12.4.
 
 ## Tests
 
@@ -136,6 +136,9 @@ Assistant. They need Python 3.14 and Home Assistant:
 
 ```
 python3.14 -m venv .venv
-.venv/bin/pip install homeassistant pytest-homeassistant-custom-component pytest-aiohttp
+.venv/bin/pip install homeassistant==2026.12.4 pytest-homeassistant==2026.12.4
 .venv/bin/pytest -q
 ```
+
+`pytest-homeassistant` is the Home Assistant test package. Its version matches
+the Home Assistant version. Upgrade both together.
